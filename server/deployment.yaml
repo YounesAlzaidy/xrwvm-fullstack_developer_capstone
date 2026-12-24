@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dealership
+  labels:
+    run: dealership
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: dealership
+  template:
+    metadata:
+      labels:
+        run: dealership
+    spec:
+      containers:
+        - name: dealership
+          image: us.icr.io/sn-labs-younisayadte/dealership:latest
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: dealership-config
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: sqlite
+              mountPath: /var/lib/dealership
+      volumes:
+        - name: sqlite
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dealership
+spec:
+  selector:
+    run: dealership
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
