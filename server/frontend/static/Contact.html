@@ -1,10 +1,14 @@
 {% extends "dealership/base.html" %}
+{% load static %}
 {% block title %}Contact Us{% endblock %}
 {% block content %}
-  <header class="dealer-contact-intro">
-    <p class="dealer-label">Sales and customer care</p>
-    <h1>Contact Us</h1>
-    <p>Ask about a vehicle, arrange a test drive, or check the showroom hours before visiting.</p>
+  <header class="dealer-intro">
+    <div class="dealer-intro-copy">
+      <p class="dealer-label">Sales and customer care</p>
+      <h1>Contact Us</h1>
+      <p>Ask about a vehicle, arrange a test drive, or check the showroom hours before visiting.</p>
+    </div>
+    <img class="dealer-showroom" src="{% static 'car_dealership.jpg' %}" alt="Rows of vehicles parked at the dealership">
   </header>
 
   <div class="dealer-contact-grid">
