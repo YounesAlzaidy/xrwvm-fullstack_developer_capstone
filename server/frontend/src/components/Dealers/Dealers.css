@@ -1,88 +1,46 @@
-table{
-    margin:5px;
-    padding:10px;
-    border: grey solid 1px;
-    width:100%
-  }
-  
-  td{
-    padding:10px;
-    align-self: center;
-    border:solid grey .5px;
-    text-align: center;
-    font-size: large;
-  }
-  
-  .review_panel{
-    display: flex;
-    flex-direction: column;
-    border: solid grey;
-    position: relative;
-    height:7cm;
-    width:6cm;
-    overflow-y: scroll;
-    padding:.3cm;
-    padding-top: 0%;
-    border-radius:10px; 
-    box-shadow: 0px 1px 12px rgba(0, 0, 0, 0.5);
-    margin-bottom: .5cm;
-    justify-content: space-between;
-  }
-
-  .postreview{
-    margin:20px;
-    padding:10px;
-    font-size: larger;
-  }
-
-  th{
-    padding:5px;
-    align-self: center;
-    text-align: center;
-    font-size: large;
-    margin-bottom: 1cm;
-    vertical-align: middle;
-    color: black;
-  }
-
-  .reviews_panel {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: 1cm;
-    overflow-wrap: normal;
-    margin-top: 1cm;
-    align-items: flex-start;
-  }
-
-  .reviewer {
-    margin: 10px; /* Optional margin for spacing */
-    font-style: italic;
-    color: gray;
-    font-size: small;
+.dealer-page .dealer-directory h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin: .5rem 0;
 }
 
-.review {
-  margin-top: 1.5cm;
+.directory-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.emotion_icon {
-  align-self: center;
-  position:fixed;
-    width:40px;
-    height:40px;
-    background-color:#0C9;
-    color:#FFF;
-    border-radius:50px;
-    text-align:center;
-    box-shadow: 2px 2px 3px #999;  
-}
+.directory-filter { display: flex; align-items: center; gap: .75rem; }
+.directory-table { border: 1px solid var(--line); border-radius: 10px; overflow: auto; background: white; }
+.directory-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.directory-table th, .directory-table td { padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+.directory-table th { background: #eaf0ef; }
+.directory-table td:first-child { font-weight: 650; }
+.directory-table tr:last-child td { border-bottom: 0; }
+.directory-table > p { padding-inline: 1rem; }
 
-.review_icon {
-  width:40px;
+.directory-reviews { display: grid; gap: 1rem; max-width: 48rem; }
+.directory-reviews article, .directory-form {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.25rem;
 }
+.directory-reviews footer { font-size: .9rem; color: var(--muted); }
+.directory-sentiment { background: #eaf0ef; padding: .2rem .55rem; border-radius: 5px; text-transform: capitalize; }
+.directory-sentiment[data-sentiment="positive"] { background: #e6f5cd; }
+.directory-sentiment[data-sentiment="negative"] { background: #fae6de; }
 
-.review_icon:hover {
-  transform: scale(1.1);
-  border: solid lightgray;
+.directory-form { display: grid; max-width: 36rem; gap: .55rem; }
+.directory-form label, .directory-heading label { font-weight: 650; }
+.dealer-directory input, .dealer-directory textarea, .dealer-directory select {
+  border: 1px solid #82939c;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: .4rem .65rem;
 }
+.directory-form button { justify-self: start; margin-top: .5rem; }
