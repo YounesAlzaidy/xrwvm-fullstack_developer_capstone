@@ -8,7 +8,9 @@ from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
+
+from .models import CarModel
 
 
 def read_payload(request):
@@ -103,3 +105,10 @@ def registration(request):
             raise
         return auth_error(duplicate, 409, "Already Registered")
     return signed_in(request, user, status=201)
+
+@require_GET
+def get_cars(request):
+    models = CarModel.objects.select_related("car_make").order_by("car_make__name", "name")
+    return JsonResponse({
+        "CarModels": [{"CarModel": car.name, "CarMake": car.car_make.name} for car in models],
+    })
