@@ -1,4 +1,7 @@
 import json
+from urllib.parse import quote
+
+import requests
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.password_validation import validate_password
@@ -11,6 +14,7 @@ from django.shortcuts import redirect
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import CarModel
+from .restapis import analyze_review_sentiments, get_request, post_review
 
 
 def read_payload(request):
@@ -112,3 +116,61 @@ def get_cars(request):
     return JsonResponse({
         "CarModels": [{"CarModel": car.name, "CarMake": car.car_make.name} for car in models],
     })
+
+
+@require_GET
+def get_dealerships(request, state="All"):
+    endpoint = "/fetchDealers"
+    if state.casefold() != "all":
+        endpoint += f"/{quote(state, safe='')}"
+    try:
+        dealers = get_request(endpoint)
+    except requests.RequestException:
+        return auth_error("Dealership data is temporarily unavailable.", 502)
+    return JsonResponse({"status": 200, "dealers": dealers})
+
+
+@require_GET
+def get_dealer_details(request, dealer_id):
+    try:
+        dealer = get_request(f"/fetchDealer/{dealer_id}")
+    except requests.RequestException:
+        return auth_error("Dealership data is temporarily unavailable.", 502)
+    if not dealer:
+        return auth_error("Dealership not found.", 404)
+    return JsonResponse({"status": 200, "dealer": dealer})
+
+
+@require_GET
+def get_dealer_reviews(request, dealer_id):
+    try:
+        reviews = get_request(f"/fetchReviews/dealer/{dealer_id}")
+    except requests.RequestException:
+        return auth_error("Reviews are temporarily unavailable.", 502)
+
+    for review in reviews:
+        try:
+            review["sentiment"] = analyze_review_sentiments(review["review"])["sentiment"]
+        except requests.RequestException:
+            review["sentiment"] = None
+    return JsonResponse({"status": 200, "reviews": reviews})
+
+
+@require_POST
+def add_review(request):
+    if not request.user.is_authenticated:
+        return auth_error("Sign in to post a review.", 403)
+
+    data = read_payload(request)
+    if data is None:
+        return auth_error("Enter valid review details.", 400)
+    data["name"] = request.user.get_full_name() or request.user.get_username()
+    try:
+        review = post_review(data)
+    except requests.HTTPError as error:
+        if error.response.status_code == 400:
+            return auth_error("Enter valid review details.", 400)
+        return auth_error("Could not save the review.", 502)
+    except requests.RequestException:
+        return auth_error("Could not save the review.", 502)
+    return JsonResponse({"status": 200, "message": "Review posted.", "review": review})
