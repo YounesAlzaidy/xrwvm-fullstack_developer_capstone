@@ -1,0 +1,37 @@
+{% extends "dealership/base.html" %}
+{% block title %}Contact Us{% endblock %}
+{% block content %}
+  <header class="dealer-contact-intro">
+    <p class="dealer-label">Sales and customer care</p>
+    <h1>Contact Us</h1>
+    <p>Ask about a vehicle, arrange a test drive, or check the showroom hours before visiting.</p>
+  </header>
+
+  <div class="dealer-contact-grid">
+    <section aria-labelledby="reach-title">
+      <h2 id="reach-title">Get in touch</h2>
+      <address class="dealer-address">
+        <p><span class="dealer-label">Sales</span><br>
+          <a href="tel:+13125550142">+1 (312) 555-0142</a><br>
+          <a href="mailto:sales@example.com">sales@example.com</a>
+        </p>
+        <p><span class="dealer-label">Customer care</span><br>
+          <a href="mailto:care@example.com">care@example.com</a>
+        </p>
+        <p><span class="dealer-label">Showroom</span><br>
+          100 Example Avenue<br>
+          Chicago, IL 60601
+        </p>
+      </address>
+    </section>
+    <section class="dealer-hours" aria-labelledby="hours-title">
+      <h2 id="hours-title">Showroom hours</h2>
+      <dl>
+        <div><dt>Monday–Friday</dt><dd>9:00 AM – 6:00 PM</dd></div>
+        <div><dt>Saturday</dt><dd>10:00 AM – 4:00 PM</dd></div>
+        <div><dt>Sunday</dt><dd>Closed</dd></div>
+      </dl>
+      <p class="dealer-note">Hours are in Central Time.</p>
+    </section>
+  </div>
+{% endblock %}

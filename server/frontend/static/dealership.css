@@ -1,0 +1,66 @@
+/* Styles for the dealership information pages. */
+.dealer-page {
+  --ink: #263445;
+  --muted: #506174;
+  --line: #dce1e7;
+  --accent: #d4a017;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: white;
+  font: 17px/1.6 Georgia, 'Times New Roman', serif;
+}
+.dealer-page a { color: inherit; text-underline-offset: .22em; }
+.dealer-page a:focus-visible { outline: 3px solid #996500; outline-offset: 4px; }
+.dealer-wrap { width: min(1100px, calc(100% - 64px)); margin-inline: auto; }
+.dealer-skip { position: absolute; top: -100px; left: 12px; background: white; padding: 8px 12px; z-index: 2; }
+.dealer-skip:focus { top: 10px; }
+.dealer-nav { border-bottom: 1px solid var(--line); }
+.dealer-nav .dealer-wrap, .dealer-footer .dealer-wrap {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 10px 24px; min-height: 70px;
+}
+.dealer-brand { font-size: 1.65rem; font-weight: 700; letter-spacing: -.04em; text-decoration: none; }
+.dealer-nav nav { display: flex; align-items: center; gap: clamp(14px, 4vw, 36px); }
+.dealer-nav nav a { padding-block: 12px; font: 600 .9rem Arial, sans-serif; text-decoration: none; }
+.dealer-nav nav a:hover { text-decoration: underline; }
+.dealer-nav nav a[aria-current] { border-bottom: 2px solid var(--accent); }
+.dealer-page main { flex: 1; padding-block: clamp(38px, 7vw, 78px); }
+.dealer-page h1, .dealer-page h2, .dealer-page h3 { line-height: 1.08; font-weight: 400; }
+.dealer-page h1 { font-size: clamp(3.2rem, 8vw, 6rem); letter-spacing: -.06em; margin: 4px 0 22px; }
+.dealer-page h2 { font-size: clamp(2rem, 3.4vw, 3rem); letter-spacing: -.045em; margin: 0 0 18px; }
+.dealer-page h3 { font-size: 1.6rem; letter-spacing: -.025em; margin: 6px 0; }
+.dealer-page p { margin: 0 0 13px; }
+.dealer-label { font: 700 .73rem/1.5 Arial, sans-serif; letter-spacing: .105em; text-transform: uppercase; }
+.dealer-intro { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(18px, 6vw, 78px); }
+.dealer-intro-copy, .dealer-contact-intro { border-left: 4px solid var(--accent); padding-left: clamp(14px, 3vw, 28px); }
+.dealer-intro-copy p, .dealer-contact-intro p { max-width: 55ch; }
+.dealer-intro-copy .dealer-label, .dealer-contact-intro .dealer-label { margin-bottom: 3px; }
+.dealer-link { display: inline-block; font: 700 .92rem Arial, sans-serif; margin-top: 7px; }
+.dealer-page img.dealer-showroom, .dealer-page .dealer-person img {
+  width: 100%; display: block; object-fit: cover; background: #eceff3;
+}
+.dealer-showroom { aspect-ratio: 3 / 2; }
+.dealer-team { margin-top: clamp(42px, 7vw, 76px); padding-top: 24px; border-top: 1px solid var(--line); }
+.dealer-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.dealer-page .dealer-person img { height: auto; aspect-ratio: 11 / 8; object-position: center 38%; margin-bottom: 12px; }
+.dealer-page .dealer-person img.dealer-portrait-high { object-position: center 12%; }
+.dealer-person p, .dealer-note { color: var(--muted); }
+.dealer-person .dealer-label { margin-bottom: 0; }
+.dealer-note { font: .8rem/1.5 Arial, sans-serif; }
+.dealer-contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 36px; margin-top: 40px; }
+.dealer-contact-grid section { border-top: 1px solid var(--line); padding-top: 22px; }
+.dealer-address { font-style: normal; }
+.dealer-address p { margin-bottom: 20px; }
+.dealer-hours dl { margin-bottom: 12px; }
+.dealer-hours dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+.dealer-hours dd { margin: 0; }
+.dealer-footer { border-top: 1px solid var(--line); color: var(--muted); font: .82rem/1.5 Arial, sans-serif; }
+@media (max-width: 700px) {
+  .dealer-wrap { width: calc(100% - 36px); }
+  .dealer-intro, .dealer-contact-grid { grid-template-columns: 1fr; gap: 24px; }
+  .dealer-team-grid { grid-template-columns: 1fr; }
+  .dealer-footer .dealer-wrap { padding-block: 16px; }
+}
