@@ -1,7 +1,6 @@
 {% extends "dealership/base.html" %}
 {% load static %}
 {% block title %}Find your next car{% endblock %}
-{% block nav_actions %}<div id="loginlogout" class="dealer-account"></div>{% endblock %}
 {% block content %}
   <section class="dealer-home-hero" aria-labelledby="home-title">
     <div class="dealer-home-media" aria-hidden="true">
@@ -16,36 +15,4 @@
       </div>
     </div>
   </section>
-{% endblock %}
-{% block scripts %}
-<script>
-const logout = async (e) => {
-  // The authentication module will connect this action to the logout endpoint.
-};
-
-function checkSession() {
-  const container = document.getElementById("loginlogout");
-  const username = sessionStorage.getItem("username");
-
-  if (username) {
-    const label = document.createElement("span");
-    label.textContent = username;
-    const signOut = document.createElement("a");
-    signOut.href = "/";
-    signOut.textContent = "Logout";
-    signOut.addEventListener("click", logout);
-    container.append(label, signOut);
-  } else {
-    const login = document.createElement("a");
-    login.href = "/login";
-    login.textContent = "Login";
-    const register = document.createElement("a");
-    register.href = "/register";
-    register.textContent = "Register";
-    container.append(login, register);
-  }
-}
-
-checkSession();
-</script>
 {% endblock %}

@@ -18,6 +18,9 @@ from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_STATIC = BASE_DIR / "frontend" / "static"
+FRONTEND_BUILD = BASE_DIR / "frontend" / "build"
+FRONTEND_DIRS = [FRONTEND_STATIC, FRONTEND_BUILD, FRONTEND_BUILD / "static"]
 
 
 # Quick-start development settings - unsuitable for production
@@ -57,6 +60,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -67,7 +71,7 @@ ROOT_URLCONF = 'djangoproj.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'frontend' / 'static'],
+        'DIRS': FRONTEND_DIRS,
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -140,4 +144,4 @@ MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-STATICFILES_DIRS = [BASE_DIR / 'frontend' / 'static']
+STATICFILES_DIRS = [path for path in FRONTEND_DIRS if path.is_dir()]

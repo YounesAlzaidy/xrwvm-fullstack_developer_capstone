@@ -1,65 +1,105 @@
-# Uncomment the required imports before adding the code
-
-# from django.shortcuts import render
-# from django.http import HttpResponseRedirect, HttpResponse
-# from django.contrib.auth.models import User
-# from django.shortcuts import get_object_or_404, render, redirect
-# from django.contrib.auth import logout
-# from django.contrib import messages
-# from datetime import datetime
-
-from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
-import logging
 import json
-from django.views.decorators.csrf import csrf_exempt
-# from .populate import initiate
+
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
+from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
 
 
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+def read_payload(request):
+    """Return the JSON object sent by the client, if valid."""
+    try:
+        payload = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return payload if isinstance(payload, dict) else None
 
 
-# Create your views here.
+def read_credentials(payload):
+    """Check credential shape before authentication or validation."""
+    if payload is None:
+        return None
+    username = payload.get("userName")
+    password = payload.get("password")
+    if not isinstance(username, str) or not isinstance(password, str):
+        return None
+    username = username.strip()
+    if not username or len(username) > 150 or not password or len(password) > 1024:
+        return None
+    return username, password
 
-# Create a `login_request` view to handle sign in request
-@csrf_exempt
+
+def auth_error(message, status, error="Invalid request"):
+    return JsonResponse({"status": False, "error": error, "message": message}, status=status)
+
+
+def signed_in(request, user, status=200):
+    login(request, user)
+    return JsonResponse({
+        "userName": user.get_username(),
+        "firstName": user.first_name,
+        "lastName": user.last_name,
+        "status": "Authenticated",
+    }, status=status)
+
+
+@require_POST
 def login_user(request):
-    # Get username and password from request.POST dictionary
-    data = json.loads(request.body)
-    username = data['userName']
-    password = data['password']
-    # Try to check if provide credential can be authenticated
-    user = authenticate(username=username, password=password)
-    data = {"userName": username}
-    if user is not None:
-        # If user is valid, call login method to login current user
-        login(request, user)
-        data = {"userName": username, "status": "Authenticated"}
-    return JsonResponse(data)
+    credentials = read_credentials(read_payload(request))
+    if credentials is None:
+        return auth_error("Enter a username and password.", 400)
+    username, password = credentials
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return auth_error("The username or password is incorrect.", 401)
+    return signed_in(request, user)
 
-# Create a `logout_request` view to handle sign out request
-# def logout_request(request):
-# ...
 
-# Create a `registration` view to handle sign up request
-# @csrf_exempt
-# def registration(request):
-# ...
+@require_POST
+def logout_request(request):
+    logout(request)
+    if request.content_type == "application/x-www-form-urlencoded":
+        return redirect("home")
+    return JsonResponse({"userName": ""})
 
-# # Update the `get_dealerships` view to render the index page with
-# a list of dealerships
-# def get_dealerships(request):
-# ...
 
-# Create a `get_dealer_reviews` view to render the reviews of a dealer
-# def get_dealer_reviews(request,dealer_id):
-# ...
+@require_POST
+def registration(request):
+    payload = read_payload(request)
+    credentials = read_credentials(payload)
+    if credentials is None:
+        return auth_error("Enter a username and password.", 400)
+    username, password = credentials
+    fields = [payload.get(name) for name in ("firstName", "lastName", "email")]
+    if any(not isinstance(value, str) or not value.strip() for value in fields):
+        return auth_error("Enter your first name, last name, and email address.", 400)
+    first_name, last_name, email = (value.strip() for value in fields)
+    if max(len(first_name), len(last_name)) > 150 or len(email) > 254:
+        return auth_error("One or more profile fields are too long.", 400)
 
-# Create a `get_dealer_details` view to render the dealer details
-# def get_dealer_details(request, dealer_id):
-# ...
+    users = get_user_model().objects
+    duplicate = "That username is already registered."
+    if users.filter(username=username).exists():
+        return auth_error(duplicate, 409, "Already Registered")
 
-# Create a `add_review` view to submit a review
-# def add_review(request):
-# ...
+    profile = {"username": username, "first_name": first_name, "last_name": last_name, "email": email}
+    try:
+        UnicodeUsernameValidator()(username)
+        validate_email(email)
+        validate_password(password, get_user_model()(**profile))
+    except ValidationError as exc:
+        return auth_error(" ".join(exc.messages), 400)
+
+    try:
+        with transaction.atomic():
+            user = users.create_user(password=password, **profile)
+    except IntegrityError:
+        if not users.filter(username=username).exists():
+            raise
+        return auth_error(duplicate, 409, "Already Registered")
+    return signed_in(request, user, status=201)

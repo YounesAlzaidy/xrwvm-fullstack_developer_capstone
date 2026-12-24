@@ -19,7 +19,21 @@
         <a href="{% url 'about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About Us</a>
         <a href="{% url 'contact' %}"{% if request.resolver_match.url_name == 'contact' %} aria-current="page"{% endif %}>Contact Us</a>
       </nav>
-      {% block nav_actions %}{% endblock %}
+      <div class="dealer-account" id="loginlogout"
+           data-username="{{ request.user.username|default:'' }}"
+           data-firstname="{{ request.user.first_name|default:'' }}"
+           data-lastname="{{ request.user.last_name|default:'' }}">
+        {% if request.user.is_authenticated %}
+          <span>{{ request.user.get_username }}</span>
+          <form method="post" action="{% url 'djangoapp:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login_page' %}">Login</a>
+          <a href="{% url 'register_page' %}">Register</a>
+        {% endif %}
+      </div>
     </div>
   </header>
   <main id="main" class="dealer-wrap">
@@ -31,6 +45,7 @@
       <span>Demo dealership · Contact details are illustrative.</span>
     </div>
   </footer>
+  <script defer src="{% static 'dealer-session.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

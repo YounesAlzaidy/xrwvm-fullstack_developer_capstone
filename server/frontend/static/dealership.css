@@ -122,3 +122,38 @@
 @media (max-width: 345px) {
   .dealer-nav nav { margin-left: 0; }
 }
+
+body.dealer-react-shell { margin: 0; }
+.dealer-account form { margin: 0; }
+.dealer-account button {
+  min-height: 43px; padding: 7px 13px; border: 1px solid #65717a; border-radius: 7px;
+  background: transparent; color: white; font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer;
+}
+.dealer-account button:hover { background: #26343e; }
+.dealer-page button:focus-visible, .dealer-page input:focus-visible { outline: 3px solid #507300; outline-offset: 3px; }
+.dealer-nav button:focus-visible { outline-color: var(--accent); }
+.dealer-auth {
+  display: grid; grid-template-columns: .85fr 1.15fr; max-width: 960px; margin: 0 auto;
+  border-radius: 18px; overflow: hidden; background: white; border: 1px solid var(--line);
+}
+.dealer-auth-intro { padding: clamp(22px, 5vw, 54px); background: var(--dark); color: white; }
+.dealer-auth-intro .dealer-label { color: var(--accent); margin-bottom: 12px; }
+.dealer-auth-intro h1 { font-size: clamp(2.6rem, 5.5vw, 4.6rem); margin-bottom: 16px; }
+.dealer-auth-intro p:last-child { color: #d8e2e5; }
+.dealer-auth-form { display: grid; gap: 14px; padding: clamp(20px, 4vw, 44px); }
+.dealer-auth-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dealer-auth-form label { min-width: 0; display: grid; gap: 5px; font-size: .91rem; font-weight: 700; }
+.dealer-auth-form input {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 11px;
+  border: 1px solid #aebbc0; border-radius: 7px; color: var(--ink); background: white; font: inherit;
+}
+.dealer-auth-form .dealer-button { cursor: pointer; }
+.dealer-auth-form .dealer-button:disabled { opacity: .7; cursor: wait; }
+.dealer-auth-form .dealer-auth-error {
+  margin: 0; padding: 10px 12px; border-radius: 6px; color: #822625; background: #fff0ee;
+}
+.dealer-auth-form .dealer-auth-alternate { margin: 0; font-size: .9rem; }
+.dealer-auth-alternate a { font-weight: 700; }
+@media (max-width: 640px) {
+  .dealer-auth { grid-template-columns: 1fr; }
+}

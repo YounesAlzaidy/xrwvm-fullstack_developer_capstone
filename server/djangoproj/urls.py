@@ -15,13 +15,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import TemplateView
 from django.conf.urls.static import static
 from django.conf import settings
 
+account_page = ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('djangoapp/', include('djangoapp.urls')),
+    path("login/", account_page, name="login_page"),
+    path("register/", account_page, name="register_page"),
     path("about/", TemplateView.as_view(template_name="About.html"), name="about"),
     path("contact/", TemplateView.as_view(template_name="Contact.html"), name="contact"),
     path("", TemplateView.as_view(template_name="Home.html"), name="home"),
