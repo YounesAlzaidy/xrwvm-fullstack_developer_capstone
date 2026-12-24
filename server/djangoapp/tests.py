@@ -40,7 +40,9 @@ class AccountFlowTests(TestCase):
         self.assertEqual(response.json(), {"userName": ""})
         self.assertNotIn("_auth_user_id", self.client.session)
 
-        response = self.post("login", {"userName": user.username, "password": self.password})
+        response = self.post(
+            "login", {
+                "userName": user.username, "password": self.password})
         self.assertEqual(response.json()["status"], "Authenticated")
         self.assertIn("_auth_user_id", self.client.session)
 
@@ -49,16 +51,33 @@ class AccountFlowTests(TestCase):
         duplicate = self.post("register", self.payload)
         self.assertEqual(duplicate.status_code, 409)
         self.assertEqual(duplicate.json()["error"], "Already Registered")
-        self.assertEqual(self.post("register", {**self.payload, "userName": "other", "password": "123"}).status_code, 400)
+        self.assertEqual(
+            self.post(
+                "register", {
+                    **self.payload, "userName": "other", "password": "123",
+                }).status_code, 400)
         self.assertEqual(get_user_model().objects.count(), 1)
 
     def test_rejects_wrong_credentials_and_malformed_payload(self):
-        self.assertEqual(self.post("login", {"userName": "nobody", "password": self.password}).status_code, 401)
+        self.assertEqual(
+            self.post(
+                "login", {
+                    "userName": "nobody", "password": self.password,
+                }).status_code, 401)
         self.assertEqual(self.post("login", []).status_code, 400)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_requires_csrf_and_post_for_account_changes(self):
         for route in ("login", "register", "logout"):
-            self.assertEqual(self.client.get(reverse("djangoapp:" + route)).status_code, 405)
-            response = self.client.post(reverse("djangoapp:" + route), "{}", content_type="application/json")
+            self.assertEqual(
+                self.client.get(
+                    reverse(
+                        "djangoapp:" +
+                        route)).status_code,
+                405)
+            response = self.client.post(
+                reverse(
+                    "djangoapp:" + route),
+                "{}",
+                content_type="application/json")
             self.assertEqual(response.status_code, 403)

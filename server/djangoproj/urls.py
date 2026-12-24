@@ -20,7 +20,9 @@ from django.views.generic import TemplateView
 from django.conf.urls.static import static
 from django.conf import settings
 
-account_page = ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))
+account_page = ensure_csrf_cookie(
+    TemplateView.as_view(
+        template_name="index.html"))
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -30,7 +32,15 @@ urlpatterns = [
     path("dealers/", account_page, name="dealers_page"),
     path("dealer/<int:dealer_id>/", account_page, name="dealer_page"),
     path("postreview/<int:dealer_id>/", account_page, name="post_review_page"),
-    path("about/", TemplateView.as_view(template_name="About.html"), name="about"),
-    path("contact/", TemplateView.as_view(template_name="Contact.html"), name="contact"),
+    path(
+        "about/",
+        TemplateView.as_view(
+            template_name="About.html"),
+        name="about"),
+    path(
+        "contact/",
+        TemplateView.as_view(
+            template_name="Contact.html"),
+        name="contact"),
     path("", TemplateView.as_view(template_name="Home.html"), name="home"),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

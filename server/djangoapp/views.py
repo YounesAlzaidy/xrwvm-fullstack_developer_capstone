@@ -35,13 +35,14 @@ def read_credentials(payload):
     if not isinstance(username, str) or not isinstance(password, str):
         return None
     username = username.strip()
-    if not username or len(username) > 150 or not password or len(password) > 1024:
+    if not 1 <= len(username) <= 150 or not 1 <= len(password) <= 1024:
         return None
     return username, password
 
 
 def auth_error(message, status, error="Invalid request"):
-    return JsonResponse({"status": False, "error": error, "message": message}, status=status)
+    data = {"status": False, "error": error, "message": message}
+    return JsonResponse(data, status=status)
 
 
 def signed_in(request, user, status=200):
@@ -82,8 +83,10 @@ def registration(request):
         return auth_error("Enter a username and password.", 400)
     username, password = credentials
     fields = [payload.get(name) for name in ("firstName", "lastName", "email")]
-    if any(not isinstance(value, str) or not value.strip() for value in fields):
-        return auth_error("Enter your first name, last name, and email address.", 400)
+    if any(not isinstance(value, str) or not value.strip()
+           for value in fields):
+        return auth_error(
+            "Enter your first name, last name, and email address.", 400)
     first_name, last_name, email = (value.strip() for value in fields)
     if max(len(first_name), len(last_name)) > 150 or len(email) > 254:
         return auth_error("One or more profile fields are too long.", 400)
@@ -93,7 +96,11 @@ def registration(request):
     if users.filter(username=username).exists():
         return auth_error(duplicate, 409, "Already Registered")
 
-    profile = {"username": username, "first_name": first_name, "last_name": last_name, "email": email}
+    profile = {
+        "username": username,
+        "first_name": first_name,
+        "last_name": last_name,
+        "email": email}
     try:
         UnicodeUsernameValidator()(username)
         validate_email(email)
@@ -110,11 +117,16 @@ def registration(request):
         return auth_error(duplicate, 409, "Already Registered")
     return signed_in(request, user, status=201)
 
+
 @require_GET
 def get_cars(request):
-    models = CarModel.objects.select_related("car_make").order_by("car_make__name", "name")
+    models = CarModel.objects.select_related(
+        "car_make").order_by("car_make__name", "name")
     return JsonResponse({
-        "CarModels": [{"CarModel": car.name, "CarMake": car.car_make.name} for car in models],
+        "CarModels": [
+            {"CarModel": car.name, "CarMake": car.car_make.name}
+            for car in models
+        ],
     })
 
 
@@ -150,7 +162,8 @@ def get_dealer_reviews(request, dealer_id):
 
     for review in reviews:
         try:
-            review["sentiment"] = analyze_review_sentiments(review["review"])["sentiment"]
+            result = analyze_review_sentiments(review["review"])
+            review["sentiment"] = result["sentiment"]
         except requests.RequestException:
             review["sentiment"] = None
     return JsonResponse({"status": 200, "reviews": reviews})
@@ -173,4 +186,5 @@ def add_review(request):
         return auth_error("Could not save the review.", 502)
     except requests.RequestException:
         return auth_error("Could not save the review.", 502)
-    return JsonResponse({"status": 200, "message": "Review posted.", "review": review})
+    return JsonResponse(
+        {"status": 200, "message": "Review posted.", "review": review})

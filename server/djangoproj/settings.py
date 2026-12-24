@@ -32,9 +32,11 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+
 def env_list(name, default=""):
     """Read comma-separated settings from the environment."""
-    return [value.strip() for value in os.environ.get(name, default).split(",") if value.strip()]
+    return [value.strip() for value in os.environ.get(
+        name, default).split(",") if value.strip()]
 
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]")
@@ -100,7 +102,8 @@ DATABASES = {
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME':
-        'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        ('django.contrib.auth.password_validation.'
+         'UserAttributeSimilarityValidator'),
     },
     {
         'NAME':
