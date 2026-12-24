@@ -1,64 +1,51 @@
-<html>
-<head>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="static/style.css">
-  <link rel="stylesheet" href="static/bootstrap.min.css">
+{% extends "dealership/base.html" %}
+{% load static %}
+{% block title %}Find your next car{% endblock %}
+{% block nav_actions %}<div id="loginlogout" class="dealer-account"></div>{% endblock %}
+{% block content %}
+  <section class="dealer-home-hero" aria-labelledby="home-title">
+    <div class="dealer-home-media" aria-hidden="true">
+      <img src="{% static 'car_dealership.jpg' %}" alt="" fetchpriority="high">
+    </div>
+    <div class="dealer-home-copy">
+      <h1 id="home-title">Find your<br>next car<span>.</span></h1>
+      <p>Compare domestic and imported vehicles and book a test drive when you’re ready.</p>
+      <div class="dealer-hero-actions">
+        <a class="dealer-button dealer-button-primary" href="/dealers">View dealerships <span aria-hidden="true">↗</span></a>
+        <a class="dealer-button dealer-button-ghost" href="{% url 'contact' %}">Contact us</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+{% block scripts %}
 <script>
-
 const logout = async (e) => {
-//Include the code for logout here.
+  // The authentication module will connect this action to the logout endpoint.
 };
 
-let checkSession = ()=>{
-  let curr_user = sessionStorage.getItem("username");
+function checkSession() {
+  const container = document.getElementById("loginlogout");
+  const username = sessionStorage.getItem("username");
 
-  if (curr_user && curr_user !== "") {
-    document.getElementById("loginlogout").innerHTML = 
-    '<span class="homepage_links">' + curr_user +'</span>' +
-    '<a class="homepage_links" onclick="logout()" href="/">Logout</a>'
+  if (username) {
+    const label = document.createElement("span");
+    label.textContent = username;
+    const signOut = document.createElement("a");
+    signOut.href = "/";
+    signOut.textContent = "Logout";
+    signOut.addEventListener("click", logout);
+    container.append(label, signOut);
   } else {
-    document.getElementById("loginlogout").innerHTML = 
-    '<a class="homepage_links" href="/login">Login</a>'+
-    '<a class="homepage_links"  href="/register">Register</a>'
+    const login = document.createElement("a");
+    login.href = "/login";
+    login.textContent = "Login";
+    const register = document.createElement("a");
+    register.href = "/register";
+    register.textContent = "Register";
+    container.append(login, register);
   }
- }
+}
+
+checkSession();
 </script>
-</head>
-<body onload="checkSession()">
-<nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-  <div class="container-fluid">
-    <h2 style="padding-right: 5%;">Dealerships</h2>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarText">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" style="font-size: larger;" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="font-size: larger;" href="/about/">About Us</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="font-size: larger;" href="/contact/">Contact Us</a>
-        </li>
-      </ul>
-      <span class="navbar-text">
-        <div class="loginlink" id="loginlogout">
-        </div>
-        </span>
-    </div>
-  </div>
-</nav>
-<div style="display: flex;flex-direction: column;">
-<div class="card" style="width: 50%;margin-top: 50px;align-self: center;">
-  <img src="static/car_dealership.jpg" class="card-img-top" alt="...">
-  <div class="banner">
-    <h5>Welcome to our Dealerships!</h5>
-    <a href="/dealers" class="btn" style="background-color: aqua;margin:10px">View Dealerships</a>
-  </div>
-</div>
-</div>
-</body>
-</html>
+{% endblock %}
